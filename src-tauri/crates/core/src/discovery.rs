@@ -176,10 +176,12 @@ pub fn build_all(
             "availability_topic": avail,
             "expire_after": expire,
             "device": device,
-            "state_class": "measurement",
         });
+        // Only a reading with a unit is a number. Home Assistant refuses a
+        // text such as "Healthy" from a sensor that claims to measure.
         if let Some(unit) = &def.unit {
             payload["unit_of_measurement"] = json!(unit);
+            payload["state_class"] = json!("measurement");
         }
         if let Some(device_class) = &def.device_class {
             payload["device_class"] = json!(device_class);
@@ -633,10 +635,12 @@ pub(crate) fn link_hardware_entity(def: &OwnedSensorDef) -> Value {
         "key": def.id,
         "kind": "sensor",
         "name": def.name,
-        "state_class": "measurement",
     });
+    // Only a reading with a unit is a number. Home Assistant refuses a text
+    // such as "Healthy" from a sensor that claims to measure.
     if let Some(unit) = &def.unit {
         entity["unit"] = json!(unit);
+        entity["state_class"] = json!("measurement");
     }
     if let Some(device_class) = &def.device_class {
         entity["device_class"] = json!(device_class);
@@ -944,6 +948,28 @@ mod tests {
         );
         let declared = mqtt_payload(&cfg).unwrap();
         assert!(declared.contains("\"command_topic\""), "{declared}");
+    }
+
+    #[test]
+    fn only_a_hardware_sensor_with_a_unit_claims_to_measure() {
+        let sensor = |id: &str, unit: Option<&str>| OwnedSensorDef {
+            id: id.into(),
+            name: id.into(),
+            component: "sensor".into(),
+            unit: unit.map(str::to_string),
+            device_class: None,
+            icon: None,
+            privacy: false,
+            default_enabled: true,
+            hardware: true,
+        };
+        let number = link_hardware_entity(&sensor("gpu_usage", Some("%")));
+        assert_eq!(number["state_class"], "measurement");
+        assert_eq!(number["unit"], "%");
+        // "Healthy" is not a number.
+        let text = link_hardware_entity(&sensor("disk_0_health", None));
+        assert!(text.get("state_class").is_none(), "{text}");
+        assert!(text.get("unit").is_none(), "{text}");
     }
 
     #[test]

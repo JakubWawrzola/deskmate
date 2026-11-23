@@ -22,7 +22,10 @@ class DeskmateSensor(DeskmateEntity, SensorEntity):
             self._attr_native_unit_of_measurement = desc["unit"]
         if desc.get("device_class"):
             self._attr_device_class = desc["device_class"]
-        if desc.get("state_class"):
+        # A sensor measures only when it has a unit. Deskmate 0.9.5 declared
+        # its text sensor "Disk health" with a state class, and Home Assistant
+        # refuses a text from a sensor that claims to measure.
+        if desc.get("state_class") and desc.get("unit"):
             self._attr_state_class = desc["state_class"]
 
     @property
