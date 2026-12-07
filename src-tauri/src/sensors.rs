@@ -298,7 +298,7 @@ pub mod win {
     use windows::Win32::Foundation::{CloseHandle, HWND};
     use windows::Win32::System::RemoteDesktop::{
         WTSFreeMemory, WTSQuerySessionInformationW, WTSSessionInfoEx, WTSINFOEXW,
-        WTS_CURRENT_SESSION, WTS_SESSIONSTATE_LOCK,
+        WTS_CURRENT_SESSION, WTS_SESSIONSTATE_LOCK, WTS_SESSIONSTATE_UNLOCK,
     };
     use windows::Win32::System::StationsAndDesktops::{
         CloseDesktop, OpenInputDesktop, DESKTOP_ACCESS_FLAGS, DESKTOP_CONTROL_FLAGS,
@@ -328,11 +328,13 @@ pub mod win {
         }
     }
 
-    /// Session locked = Windows reports the session as locked, or the input
-    /// desktop cannot be opened with SWITCHDESKTOP rights. The lock screen
-    /// that only shows the clock keeps the user's desktop as the input
-    /// desktop, so the desktop check alone misses it. Either answer counts
-    /// as locked, so adding the first one can only report a lock more often.
+    /// Session locked = Windows reports the session as locked, or, when it
+    /// gives no clear answer, the input desktop cannot be opened with
+    /// SWITCHDESKTOP rights. The lock screen that only shows the clock keeps
+    /// the user's desktop as the input desktop, so the desktop check alone
+    /// misses it. The desktop check must not overrule an explicit "unlocked":
+    /// the User Account Control prompt runs on the secure desktop too, and
+    /// the session is not locked while it is up.
     pub fn is_locked() -> bool {
         locked_from(session_lock_flag(), input_desktop_refused())
     }
@@ -340,7 +342,11 @@ pub mod win {
     /// `session_flag` is `SessionFlags` of the session, `None` when Windows
     /// did not answer.
     pub(super) fn locked_from(session_flag: Option<u32>, input_desktop_refused: bool) -> bool {
-        session_flag == Some(WTS_SESSIONSTATE_LOCK) || input_desktop_refused
+        match session_flag {
+            Some(WTS_SESSIONSTATE_LOCK) => true,
+            Some(WTS_SESSIONSTATE_UNLOCK) => false,
+            _ => input_desktop_refused,
+        }
     }
 
     fn input_desktop_refused() -> bool {
@@ -567,7 +573,7 @@ mod tests {
 
     #[cfg(windows)]
     #[test]
-    fn either_lock_signal_counts_as_locked() {
+    fn explicit_unlock_beats_the_desktop_check() {
         use super::win::locked_from;
         use windows::Win32::System::RemoteDesktop::{
             WTS_SESSIONSTATE_LOCK, WTS_SESSIONSTATE_UNKNOWN, WTS_SESSIONSTATE_UNLOCK,
@@ -575,11 +581,14 @@ mod tests {
 
         // The clock screen: Windows says locked, the input desktop is still ours.
         assert!(locked_from(Some(WTS_SESSIONSTATE_LOCK), false));
-        // The secure desktop, whatever the session flag says.
-        assert!(locked_from(Some(WTS_SESSIONSTATE_UNLOCK), true));
-        assert!(locked_from(None, true));
-        // Unlocked, or no answer from Windows: the desktop check decides.
+        // The UAC prompt: the secure desktop is up, but the session is not locked.
+        assert!(!locked_from(Some(WTS_SESSIONSTATE_UNLOCK), true));
         assert!(!locked_from(Some(WTS_SESSIONSTATE_UNLOCK), false));
+        // Windows says locked, whatever the desktop check finds.
+        assert!(locked_from(Some(WTS_SESSIONSTATE_LOCK), true));
+        // No clear answer from Windows: the desktop check decides.
+        assert!(locked_from(Some(WTS_SESSIONSTATE_UNKNOWN), true));
+        assert!(locked_from(None, true));
         assert!(!locked_from(Some(WTS_SESSIONSTATE_UNKNOWN), false));
         assert!(!locked_from(None, false));
     }
