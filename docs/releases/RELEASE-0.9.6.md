@@ -64,6 +64,10 @@ Assistant may send any.
 |---|---|
 | `Deskmate_0.9.6_x64-setup.exe` | Windows 10 and 11, x64 |
 | `Deskmate_0.9.6_arm64-setup.exe` | Windows 10 and 11, ARM64 |
+| `deskmate-daemon_0.9.6_amd64.deb`, `deskmate-daemon_0.9.6_arm64.deb` | The Linux daemon on Debian, Ubuntu and their relatives |
+| `deskmate-daemon-0.9.6-x86_64-linux.tar.gz`, `deskmate-daemon-0.9.6-aarch64-linux.tar.gz` | The Linux daemon on other distributions |
+| `Deskmate_0.9.6_amd64.deb`, `Deskmate_0.9.6_arm64.deb` | The Linux desktop app on Debian, Ubuntu and their relatives |
+| `Deskmate_0.9.6_amd64.AppImage`, `Deskmate_0.9.6_aarch64.AppImage` | The Linux desktop app on other distributions |
 | `SHA256SUMS.txt` | The SHA-256 checksums of the files above |
 
 `latest.json`, `Deskmate_0.9.6_x64-setup.exe.sig` and
