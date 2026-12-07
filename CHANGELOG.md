@@ -3,6 +3,33 @@
 All notable changes to Deskmate are documented here. Release-specific upgrade
 notes and asset names are available in `docs/releases/RELEASE-*.md`.
 
+## 0.9.6 - 2026-12-07
+
+### Added
+
+- **Screen layout** (#58): a select with the four modes of the Windows+P menu
+  (*PC screen only*, *Duplicate*, *Extend*, *Second screen only*). It shows
+  the mode Windows is in and switches to the one you pick. Windows only, off
+  until you turn it on on the Sensors page.
+
+### Fixed
+
+- **Disk health broke Home Assistant** (#70, #67): `Disk N health` was
+  declared as a measurement although its value is text, so Home Assistant
+  refused the sensor and logged an error at every update. It is a plain text
+  sensor now. The integration applies the same rule, so a PC that still runs
+  0.9.5 is fixed by updating the integration alone.
+- **The UAC prompt locked the session** (#65): while the Windows prompt for
+  administrator rights was open, *Session locked* turned on. It now follows
+  the lock state Windows reports.
+- **A Libre Hardware Monitor that Deskmate cannot read leaves a trace** (#66):
+  when a Windows query for its sensors fails, the log of the app says why.
+  Until now the Sensors page only said that the program is not running.
+
+### Changed
+
+- The guide says why *Wake screen* is one of the *Remote input* commands (#59).
+
 ## 0.9.5 - 2026-11-23
 
 ### Added
