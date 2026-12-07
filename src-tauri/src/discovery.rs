@@ -13,14 +13,30 @@ pub use deskmate_core::discovery::{
     link_hotkey_key, remove_custom, remove_custom_sensor, remove_hardware, remove_hotkey,
 };
 
+/// The options of every select the app declares: the sound devices, and on
+/// Windows the screen layouts.
+fn select_options() -> std::collections::HashMap<String, Vec<String>> {
+    let mut options: std::collections::HashMap<String, Vec<String>> =
+        [crate::audio::OUTPUT_KEY, crate::audio::INPUT_KEY]
+            .into_iter()
+            .map(|key| (key.to_string(), crate::audio::options_for(key)))
+            .collect();
+    #[cfg(windows)]
+    options.insert(
+        crate::display_layout::KEY.to_string(),
+        crate::display_layout::OPTIONS
+            .iter()
+            .map(|option| option.to_string())
+            .collect(),
+    );
+    options
+}
+
 /// `hub` is what Home Assistant said about itself in the current Link
 /// session, None over MQTT and before it has answered.
 fn session_entities(cfg: &AppConfig, hub: Option<&HubInfo>) -> SessionEntities {
     SessionEntities {
-        select_options: [crate::audio::OUTPUT_KEY, crate::audio::INPUT_KEY]
-            .into_iter()
-            .map(|key| (key.to_string(), crate::audio::options_for(key)))
-            .collect(),
+        select_options: select_options(),
         #[cfg(windows)]
         family: crate::family::link_entities(cfg),
         #[cfg(windows)]

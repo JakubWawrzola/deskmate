@@ -379,9 +379,11 @@ export default function SensorsPage({
     await onChanged();
   };
 
-  // Screen brightness is a number too, but not a sound control.
+  // Screen brightness and the screen layout are not sound controls.
   const isControl = (d: SensorDef) =>
-    (d.component === "number" || d.component === "select") && d.id !== "brightness";
+    (d.component === "number" || d.component === "select") &&
+    d.id !== "brightness" &&
+    d.id !== "display_layout";
   const std = snapshot.sensor_defs.filter((d) => !d.privacy && !isControl(d) && !d.hardware);
   const priv = snapshot.sensor_defs.filter((d) => d.privacy);
   const sound = snapshot.sensor_defs.filter(isControl);

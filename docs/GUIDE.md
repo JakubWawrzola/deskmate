@@ -343,7 +343,10 @@ Besides the built-in buttons:
   mouse nudge would; the pointer does not move, and while the PC is locked
   Windows can refuse it. Windows counts all of this as your input: it resets
   the idle time, so it also postpones the screen saver, the lock after
-  inactivity and an automatic update install.
+  inactivity and an automatic update install. That is why *Wake screen* sits
+here and not with *Monitors off*: waking a screen that Windows has switched
+off takes input, and the setting is the one place that says whether Home
+Assistant may send any.
 - **Text to speech** (Settings, off by default): the PC reads out text sent from
   Home Assistant.
 - **Clipboard** (Clipboard page): reading and writing are separate, each *Off*,
@@ -357,6 +360,16 @@ microphone). *Sound output* and *Sound input* select a device by its Windows
 name and make it the default for apps, media and calls at once, like *Set as
 default device* in the Windows sound settings. The Sensors page → *Sound*
 switches the volume sliders and the device lists off if you do not want them.
+
+### Screen layout
+
+*Screen layout* (Sensors page → *System sensors*, off until you turn it on) is a
+select with the four modes of the Windows+P menu: *PC screen only*,
+*Duplicate*, *Extend* and *Second screen only*. It shows the mode Windows is
+in and switches to the one you pick, so an automation can move between a
+monitor and a TV. Windows keeps the resolutions and positions it remembers
+for each mode. With a single screen connected, Windows refuses the modes that
+need a second one, and it refuses all of them while the PC is locked.
 
 Mute the microphone while the radio plays:
 

@@ -95,6 +95,8 @@ features = [
   "Graphics_Imaging",
   "Storage_Streams",
   "Win32_Foundation",
+  # the screen layout select, the Windows+P modes (display_layout.rs)
+  "Win32_Devices_Display",
   "Win32_UI_WindowsAndMessaging",
   # the language of the user's Windows (i18n.rs)
   "Win32_Globalization",

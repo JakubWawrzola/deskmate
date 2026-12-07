@@ -508,7 +508,7 @@ pub async fn handle_command(
             .ok()
             .flatten()
             .map(|v| v.to_string()),
-        "audio_output" | "audio_input" => Some(selected),
+        "audio_output" | "audio_input" | crate::display_layout::KEY => Some(selected),
         // The value that was set: a DDC/CI monitor can take a moment before
         // it reports it back.
         crate::monitor::brightness::KEY => crate::monitor::brightness::parse_percent(&selected)

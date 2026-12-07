@@ -362,6 +362,18 @@ pub const SENSOR_DEFS: &[SensorDef] = &[
         privacy: false,
         default_enabled: true,
     },
+    // The Windows+P modes as a select. Off until the user turns it on: it
+    // changes what the screens show (display_layout.rs).
+    SensorDef {
+        id: "display_layout",
+        name: "Screen layout",
+        component: "select",
+        unit: None,
+        device_class: None,
+        icon: Some("mdi:monitor-multiple"),
+        privacy: false,
+        default_enabled: false,
+    },
 ];
 
 pub fn is_enabled(cfg: &crate::config::AppConfig, id: &str) -> bool {

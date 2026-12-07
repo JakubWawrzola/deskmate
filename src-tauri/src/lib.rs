@@ -9,6 +9,7 @@ mod clipboard;
 mod custom_sensors;
 mod dashboard;
 mod discovery;
+mod display_layout;
 #[cfg(windows)]
 mod family;
 mod farewell;

@@ -112,6 +112,7 @@ impl Collector {
             }
             crate::audio::collect(cfg, &mut out);
             crate::monitor::brightness::collect(cfg, &mut out);
+            crate::display_layout::collect(cfg, &mut out);
             if is_enabled(cfg, "active_window") {
                 out.insert("active_window".into(), truncate(&win::active_window(), 250));
             }
