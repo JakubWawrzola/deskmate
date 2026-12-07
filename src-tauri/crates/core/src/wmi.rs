@@ -2,6 +2,7 @@
 //! One call opens COM, runs one query and returns plain values, so callers
 //! hold no COM object and need no unsafe code.
 
+use std::sync::Mutex;
 use windows::core::BSTR;
 use windows::Win32::System::Com::{
     CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED,
@@ -42,18 +43,35 @@ impl Field {
 
 /// Runs `wql` in `namespace` and returns, for every row, the properties in
 /// `names`, in that order. A namespace or class that does not exist, and a
-/// query the account may not run, give no rows.
+/// query the account may not run, give no rows; the reason goes to the log
+/// once.
 pub fn query(namespace: &str, wql: &str, names: &[&str]) -> Vec<Vec<Field>> {
     // SAFETY: CoInitializeEx is balanced by CoUninitialize below, and only
     // when this call is the one that initialized COM on the thread. Every
     // COM object made in between is dropped inside `rows` before that.
     unsafe {
         let initialized = CoInitializeEx(None, COINIT_MULTITHREADED).is_ok();
-        let found = rows(namespace, wql, names).unwrap_or_default();
+        let found = rows(namespace, wql, names).unwrap_or_else(|error| {
+            log_failure_once(namespace, &error);
+            Vec::new()
+        });
         if initialized {
             CoUninitialize();
         }
         found
+    }
+}
+
+/// Logs why a query gave no rows, once per namespace and error: the callers
+/// ask again every few seconds, and a log line each time would bury the rest.
+/// Only the namespace and the Windows error go in, never a value read.
+fn log_failure_once(namespace: &str, error: &windows::core::Error) {
+    static SEEN: Mutex<Vec<String>> = Mutex::new(Vec::new());
+    let key = format!("{namespace} {error}");
+    let mut seen = SEEN.lock().unwrap_or_else(|e| e.into_inner());
+    if !seen.contains(&key) {
+        log::warn!("WMI query in {namespace} failed: {error}");
+        seen.push(key);
     }
 }
 
