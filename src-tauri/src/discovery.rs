@@ -16,6 +16,10 @@ pub use deskmate_core::discovery::{
 /// The options of every select the app declares: the sound devices, and on
 /// Windows the screen layouts.
 fn select_options() -> std::collections::HashMap<String, Vec<String>> {
+    #[cfg_attr(
+        not(windows),
+        allow(unused_mut, reason = "only Windows adds the screen layouts")
+    )]
     let mut options: std::collections::HashMap<String, Vec<String>> =
         [crate::audio::OUTPUT_KEY, crate::audio::INPUT_KEY]
             .into_iter()
