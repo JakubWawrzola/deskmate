@@ -13,16 +13,16 @@
 		"test": "node --test \"test/**/*.test.ts\""
 	},
 	"dependencies": {
-		"@elgato/streamdeck": "^3.0.4",
-		"ws": "^8.23.0"
+		"@elgato/streamdeck": "^3.0.8",
+		"ws": "^8.23.4"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.7",
-		"@rollup/plugin-commonjs": "^29.0.3",
-		"@rollup/plugin-node-resolve": "^16.0.0",
-		"@rollup/plugin-typescript": "^12.3.1",
+		"@biomejs/biome": "2.6.11",
+		"@rollup/plugin-commonjs": "^29.1.2",
+		"@rollup/plugin-node-resolve": "^16.1.0",
+		"@rollup/plugin-typescript": "^12.4.0",
 		"@tsconfig/node24": "^24.0.6",
-		"@types/node": "^24.19.2",
+		"@types/node": "^24.19.5",
 		"@types/ws": "^8.18.2",
 		"rollup": "^4.68.3",
 		"tslib": "^2.9.1",
